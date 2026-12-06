@@ -1,5 +1,5 @@
 /* =========================================================
-   Ahmet Allahverdiyev · New Year portfolio
+   Ahmad Allahverdiyev · New Year portfolio
    ========================================================= */
 (() => {
   "use strict";
