@@ -151,14 +151,27 @@
   let wind = 0, windTarget = 0;
   window.addEventListener("pointermove", (e) => { windTarget = (e.clientX / W - 0.5) * 1.2; });
 
+  // Snowfall intensity drifts on its own: calm stretches, then a flurry, then calm again.
+  let speed = 1, speedTarget = 1, nextShift = 0, gust = 0;
+  function pickSnowSpeed(t) {
+    const r = Math.random();
+    speedTarget = r < 0.35 ? 0.35 + Math.random() * 0.35   // slow, floating
+                : r < 0.75 ? 0.8 + Math.random() * 0.5      // normal
+                : 1.8 + Math.random() * 1.2;                // flurry
+    gust = speedTarget > 1.6 ? (Math.random() - 0.5) * 1.6 : 0; // flurries come with a sideways gust
+    nextShift = t + 3000 + Math.random() * 4000;
+  }
+
   function snowFrame(t) {
     sctx.clearRect(0, 0, W, H);
     if (snowing) {
-      wind += (windTarget - wind) * 0.01;
+      if (t > nextShift) pickSnowSpeed(t);
+      speed += (speedTarget - speed) * 0.012; // ease, so changes feel natural
+      wind += (windTarget + gust - wind) * 0.01;
       const light = root.dataset.theme === "light";
       for (const f of flakes) {
-        f.y += f.vy;
-        f.x += Math.sin(t / 1400 + f.phase) * f.sway * 0.5 + wind * f.r * 0.3;
+        f.y += f.vy * speed;
+        f.x += Math.sin(t / 1400 + f.phase) * f.sway * 0.5 + wind * f.r * 0.3 * speed;
         if (f.y > H + 5) Object.assign(f, makeFlake(false));
         if (f.x > W + 5) f.x = -5; else if (f.x < -5) f.x = W + 5;
         sctx.beginPath();
