@@ -22,7 +22,7 @@
   const bulbColors = ["#ef5a5a", "#3ccf91", "#f5c84c", "#5b8cff", "#ff7eb6"];
   function drawGarland() {
     const w = window.innerWidth;
-    const sag = 18, spans = Math.max(3, Math.round(w / 260));
+    const sag = 9, spans = Math.max(3, Math.round(w / 220));
     const spanW = w / spans;
     let d = "M0 2";
     for (let i = 0; i < spans; i++) {
@@ -30,25 +30,22 @@
       d += ` Q${x0 + spanW / 2} ${2 + sag * 2} ${x1} 2`;
     }
     let svg = `<path class="wire" d="${d}"/>`;
-    const perSpan = 5;
-    let n = 0;
-    for (let i = 0; i < spans; i++) {
-      for (let k = 1; k <= perSpan; k++) {
-        const t = k / (perSpan + 1);
-        const x0 = i * spanW;
-        const x = x0 + spanW * t;
-        // point on quadratic curve: y = (1-t)^2*2 + 2(1-t)t*(2+2sag) + t^2*2
-        const y = 2 + 2 * (1 - t) * t * sag * 2;
-        const c = bulbColors[n % bulbColors.length];
-        const delay = (-(n * 0.37) % 2.4).toFixed(2);
-        // Outer group positions the bulb; inner group is animated (a CSS transform would override the attribute).
-        svg += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="bulb" style="color:${c};animation-delay:${delay}s,${(-(n * .6) % 5).toFixed(2)}s">
-                  <rect class="cap" x="-3.5" y="0" width="7" height="6" rx="1.5"/>
-                  <ellipse class="glass" cx="0" cy="14" rx="6" ry="9" fill="currentColor"/>
-                  <ellipse cx="-2" cy="11" rx="1.6" ry="3" fill="#fff" opacity=".55"/>
-                </g></g>`;
-        n++;
-      }
+    // Small bulbs, evenly spaced along the whole wire (about one every 24px).
+    const gapPx = 24;
+    const total = Math.floor(w / gapPx);
+    for (let n = 0; n < total; n++) {
+      const x = (n + 0.5) * (w / total);
+      const t = (x % spanW) / spanW;
+      // point on the quadratic curve of this span
+      const y = 2 + 2 * (1 - t) * t * sag * 2;
+      const c = bulbColors[n % bulbColors.length];
+      const delay = (-(n * 0.37) % 2.4).toFixed(2);
+      // Outer group positions the bulb; inner group is animated (a CSS transform would override the attribute).
+      svg += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="bulb" style="color:${c};animation-delay:${delay}s,${(-(n * .6) % 5).toFixed(2)}s">
+                <rect class="cap" x="-2" y="0" width="4" height="3.5" rx="1"/>
+                <ellipse class="glass" cx="0" cy="8" rx="3.4" ry="5" fill="currentColor"/>
+                <ellipse cx="-1.1" cy="6.4" rx=".9" ry="1.7" fill="#fff" opacity=".55"/>
+              </g></g>`;
     }
     garland.setAttribute("viewBox", `0 0 ${w} 64`);
     garland.innerHTML = svg;
