@@ -292,7 +292,7 @@
     .catch(() => {});
 
   /* ---------- Reveal on scroll ---------- */
-  const revealables = document.querySelectorAll(".sec-head, .project, .gh-stats, .timeline li, .tool-group, .contact");
+  const revealables = document.querySelectorAll(".sec-head, .project, .studio, .gh-stats, .timeline li, .tool-group, .contact");
   if ("IntersectionObserver" in window && !reduceMotion) {
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
